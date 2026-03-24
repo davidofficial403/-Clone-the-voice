@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VoxForge — Real Voice Cloning AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0a0f;--bg2:#0f0f1a;--panel:#13131e;--border:#1e1e2e;
+  --accent:#c8f135;--accent2:#7b61ff;--accent3:#ff6b6b;
+  --text:#e8e8f0;--muted:#5a5a7a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;overflow-x:hidden;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2rem;background:rgba(10,10,15,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(20px);}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:.05em;}
+.logo span{color:var(--accent);}
+.nav-right{display:flex;gap:1.5rem;align-items:center;}
+.nav-right a{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s;}
+.nav-right a:hover{color:var(--text);}
+
+/* backend selector badge */
+.backend-pill{display:flex;align-items:center;gap:.4rem;border:1px solid var(--border);padding:.35rem .8rem;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;background:var(--panel);}
+.backend-pill:hover{border-color:var(--accent2);}
+.bp-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:8rem 2rem 4rem;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(30,30,46,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(30,30,46,.4) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 70% 70% at 50% 40%,black 30%,transparent 100%);}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;}
+.orb1{width:500px;height:500px;top:-120px;left:-120px;background:radial-gradient(circle,rgba(123,97,255,.18) 0%,transparent 70%);}
+.orb2{width:420px;height:420px;bottom:-100px;right:-100px;background:radial-gradient(circle,rgba(200,241,53,.12) 0%,transparent 70%);}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:860px;}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);padding:.4rem 1rem;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:2rem;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,13vw,10rem);line-height:.92;letter-spacing:.02em;}
+h1 .ac{color:var(--accent);}
+h1 .it{font-family:'Instrument Serif',serif;font-style:italic;color:var(--accent2);font-size:.78em;}
+.hero-sub{margin:2rem auto 3rem;max-width:540px;font-size:.82rem;line-height:1.8;color:var(--muted);}
+.hero-ctas{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-p{background:var(--accent);color:#0a0a0f;padding:.9rem 2.2rem;font-family:'DM Mono',monospace;font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s;}
+.btn-p:hover{background:#d4f94f;transform:translateY(-2px);}
+.btn-o{background:transparent;color:var(--text);padding:.9rem 2.2rem;font-family:'DM Mono',monospace;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);cursor:pointer;transition:all .3s;text-decoration:none;display:inline-block;}
+.btn-o:hover{border-color:var(--muted);transform:translateY(-2px);}
+
+/* SECTION */
+.sec{padding:5.5rem 2rem;}
+.sec-inner{max-width:1100px;margin:0 auto;}
+.sec-label{font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:.7rem;}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);line-height:1;margin-bottom:.75rem;}
+
+/* BACKEND CONFIG PANEL */
+#config{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);}
+@media(max-width:680px){.config-grid{grid-template-columns:1fr;}}
+.config-card{background:var(--panel);padding:2rem;position:relative;cursor:pointer;transition:background .3s;border:2px solid transparent;}
+.config-card.selected{border-color:var(--accent);background:#14140f;}
+.config-card:hover:not(.selected){background:#15151f;}
+.config-card h3{font-family:'Instrument Serif',serif;font-size:1.25rem;font-weight:400;margin-bottom:.5rem;display:flex;align-items:center;gap:.6rem;}
+.config-card p{font-size:.74rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem;}
+.cfg-badge{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.25rem .6rem;border-radius:2px;}
+.cfg-free{background:rgba(200,241,53,.15);color:var(--accent);}
+.cfg-cloud{background:rgba(123,97,255,.15);color:var(--accent2);}
+.cfg-local{background:rgba(255,107,107,.15);color:var(--accent3);}
+.config-body{display:none;margin-top:1rem;}
+.config-card.selected .config-body{display:block;}
+.field-label{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+.field-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:.75rem;padding:.65rem .9rem;outline:none;transition:border-color .2s;}
+.field-input:focus{border-color:var(--accent2);}
+.field-hint{font-size:.62rem;color:var(--muted);margin-top:.4rem;line-height:1.7;}
+.field-hint a{color:var(--accent2);text-decoration:none;}
+.field-hint a:hover{text-decoration:underline;}
+.sel-check{position:absolute;top:1.2rem;right:1.2rem;width:20px;height:20px;border-radius:50%;background:var(--accent);display:none;align-items:center;justify-content:center;font-size:.7rem;color:#0a0a0f;font-weight:700;}
+.config-card.selected .sel-check{display:flex;}
+
+/* APP STUDIO */
+.app-shell{border:1px solid var(--border);background:var(--panel);box-shadow:0 40px 80px rgba(0,0,0,.5);}
+.app-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;gap:1rem;}
+.dots{display:flex;gap:6px;}
+.dot{width:12px;height:12px;border-radius:50%;}
+.dr{background:#ff6b6b;}.dy{background:#ffd93d;}.dg{background:var(--accent);}
+.bar-title{font-size:.67rem;color:var(--muted);letter-spacing:.1em;flex:1;text-align:center;}
+.bar-mode{font-size:.6rem;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;}
+
+.app-body{display:grid;grid-template-columns:1fr 1fr;}
+@media(max-width:700px){.app-body{grid-template-columns:1fr;}}
+.pane{padding:1.8rem;border-right:1px solid var(--border);}
+.pane:last-child{border-right:none;}
+.pane-label{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;}
+.pane-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* Drop zone */
+.dropzone{border:1.5px dashed var(--border);padding:1.6rem;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:.9rem;}
+.dropzone:hover,.dropzone.over{border-color:var(--accent2);background:rgba(123,97,255,.05);}
+.dropzone svg{margin:0 auto .7rem;display:block;color:var(--muted);}
+.dropzone p{font-size:.72rem;color:var(--muted);line-height:1.7;}
+.dropzone small{font-size:.63rem;opacity:.6;}
+.file-badge{display:none;align-items:center;gap:.6rem;background:rgba(200,241,53,.08);border:1px solid rgba(200,241,53,.2);padding:.6rem .9rem;font-size:.7rem;margin-bottom:.75rem;}
+.file-badge.show{display:flex;}
+
+/* Record */
+.btn-rec{width:100%;padding:.78rem;background:transparent;border:1px solid var(--accent3);color:var(--accent3);font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.btn-rec:hover,.btn-rec.on{background:var(--accent3);color:#0a0a0f;}
+.rdot{width:8px;height:8px;border-radius:50%;background:currentColor;}
+.btn-rec.on .rdot{animation:pulse 1s infinite;}
+
+.wave-viz{height:50px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;padding:0 .75rem;gap:1.5px;overflow:hidden;margin-top:.75rem;}
+.wbar{width:3px;background:var(--accent2);border-radius:2px;min-height:2px;opacity:.7;}
+
+.srow{display:flex;align-items:center;gap:.5rem;font-size:.62rem;color:var(--muted);margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);}
+.sled{width:6px;height:6px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.sled.on{background:var(--accent);animation:pulse 2s infinite;}
+.sled.err{background:var(--accent3);}
+.sled.warn{background:#ffd93d;}
+
+/* TTS */
+.tts-ta{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:.78rem;padding:.9rem;resize:none;height:120px;outline:none;transition:border-color .2s;line-height:1.7;}
+.tts-ta:focus{border-color:var(--accent2);}
+.tts-ta::placeholder{color:var(--muted);}
+.char-row{font-size:.62rem;color:var(--muted);text-align:right;margin-top:.3rem;}
+.ctl-row{display:flex;gap:.6rem;margin-top:.85rem;flex-wrap:wrap;}
+.sel{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:.7rem;padding:.55rem .7rem;outline:none;cursor:pointer;min-width:110px;appearance:none;}
+.sel:focus{border-color:var(--accent2);}
+
+.btn-gen{width:100%;padding:.9rem;background:var(--accent2);border:none;color:#fff;font-family:'DM Mono',monospace;font-size:.78rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .3s;margin-top:.85rem;display:flex;align-items:center;justify-content:center;gap:.6rem;}
+.btn-gen:hover:not(:disabled){background:#8f75ff;transform:translateY(-1px);}
+.btn-gen:disabled{opacity:.4;cursor:not-allowed;}
+.spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.btn-gen.loading .spinner{display:block;}
+.btn-gen.loading .btn-lbl{display:none;}
+
+/* progress steps */
+.gen-steps{display:none;margin-top:.9rem;}
+.gen-steps.show{display:block;}
+.step-item{display:flex;align-items:center;gap:.6rem;font-size:.67rem;padding:.35rem 0;color:var(--muted);transition:color .3s;}
+.step-item.done{color:var(--accent);}
+.step-item.active{color:var(--text);}
+.step-item.active .si-icon{animation:spin .7s linear infinite;}
+.si-icon{width:14px;height:14px;flex-shrink:0;font-size:.75rem;}
+
+/* Output player */
+.output{display:none;margin-top:1.1rem;}
+.output.show{display:block;}
+.out-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
+.player{background:var(--bg);border:1px solid var(--border);padding:1.1rem;}
+.player-wave{height:46px;display:flex;align-items:center;gap:1.5px;margin-bottom:.75rem;cursor:pointer;}
+.pb{flex:1;background:var(--border);border-radius:2px;min-height:2px;transition:background .15s;}
+.pb.played{background:var(--accent);}
+.pb.cur{background:var(--accent2);}
+.prog-track{height:2px;background:var(--border);margin-bottom:.75rem;cursor:pointer;}
+.prog-fill{height:100%;background:var(--accent);transition:width .08s;}
+.player-row{display:flex;align-items:center;gap:.8rem;}
+.btn-play{width:38px;height:38px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:grid;place-items:center;flex-shrink:0;transition:all .2s;color:#0a0a0f;}
+.btn-play:hover{transform:scale(1.08);}
+.pmeta{flex:1;}
+.pfname{font-size:.72rem;margin-bottom:.2rem;}
+.ptime{font-size:.67rem;color:var(--muted);}
+.btn-dl{background:transparent;border:1px solid var(--border);color:var(--text);padding:.45rem .9rem;font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.35rem;}
+.btn-dl:hover{border-color:var(--accent);color:var(--accent);}
+
+/* Error box */
+.err-box{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.25);padding:1rem;margin-top:.9rem;font-size:.72rem;color:var(--accent3);line-height:1.7;display:none;}
+.err-box.show{display:block;}
+
+/* API key modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:800;display:none;align-items:center;justify-content:center;padding:2rem;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--border);padding:2.5rem;max-width:480px;width:100%;}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:2rem;margin-bottom:.5rem;}
+.modal p{font-size:.75rem;color:var(--muted);line-height:1.8;margin-bottom:1.5rem;}
+.modal-btns{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+footer p{font-size:.67rem;color:var(--muted);}
+.flinks{display:flex;gap:1.5rem;}
+.flinks a{font-size:.67rem;color:var(--muted);text-decoration:none;transition:color .2s;}
+.flinks a:hover{color:var(--text);}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--panel);border:1px solid var(--border);padding:.9rem 1.3rem;font-size:.72rem;transform:translateY(80px);opacity:0;transition:all .3s;z-index:900;display:flex;align-items:center;gap:.6rem;max-width:340px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+input[type=file]{display:none;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Vox<span>Forge</span></div>
+  <div class="nav-right">
+    <a href="#config">Setup</a>
+    <a href="#app">Studio</a>
+    <div class="backend-pill" onclick="goTo('config')">
+      <div class="bp-dot" id="bpDot"></div>
+      <span id="bpLabel">Select Backend</span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span>Real voice cloning · Full stack</div>
+    <h1>YOUR VOICE,<br><span class="it">infinitely</span><br><span class="ac">CLONED.</span></h1>
+    <p class="hero-sub">Upload a 10–30 second sample. Choose your backend — ElevenLabs cloud or local OpenVoice model. Generate speech that actually sounds like you.</p>
+    <div class="hero-ctas">
+      <button class="btn-p" onclick="goTo('config')">Choose backend & start →</button>
+      <button class="btn-o" onclick="goTo('app')">Go to studio</button>
+    </div>
+  </div>
+</section>
+
+<!-- BACKEND CONFIG -->
+<section id="config" class="sec" style="background:var(--bg2);border-top:1px solid var(--border)">
+  <div class="sec-inner">
+    <p class="sec-label">// step 1 — choose your backend</p>
+    <h2 class="sec-title">How should<br>VoxForge clone?</h2>
+    <p style="font-size:.78rem;color:var(--muted);line-height:1.8;margin-bottom:2.5rem;max-width:600px">
+      Pick the cloning engine. ElevenLabs is instant and cloud-based. OpenVoice runs entirely on your own machine — no data leaves your computer.
+    </p>
+    <div class="config-grid">
+
+      <!-- ElevenLabs -->
+      <div class="config-card selected" id="card-eleven" onclick="selectBackend('eleven')">
+        <div class="sel-check">✓</div>
+        <h3>☁️ ElevenLabs API <span class="cfg-badge cfg-cloud">Cloud</span></h3>
+        <p>State-of-the-art neural voice cloning via ElevenLabs. Upload your sample, get a real cloned voice in seconds. Free tier gives 10,000 chars/month.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem">
+          <span class="cfg-badge cfg-free">Free tier available</span>
+          <span class="cfg-badge cfg-cloud">Instant results</span>
+        </div>
+        <div class="config-body">
+          <div class="field-label">ElevenLabs API Key</div>
+          <input class="field-input" type="password" id="elevenKey" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" oninput="saveConfig()"/>
+          <p class="field-hint">
+            Get your free API key at <a href="https://elevenlabs.io" target="_blank">elevenlabs.io</a> → Profile → API Key.<br>
+            Free tier: 10,000 characters/month · Instant voice cloning included.
+          </p>
+        </div>
+      </div>
+
+      <!-- OpenVoice local -->
+      <div class="config-card" id="card-local" onclick="selectBackend('local')">
+        <div class="sel-check">✓</div>
+        <h3>🖥️ OpenVoice Local <span class="cfg-badge cfg-local">Self-hosted</span></h3>
+        <p>Run the OpenVoice model on your own machine via the Python FastAPI backend included in this repo. 100% free, 100% private, works offline.</p>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.2rem">
+          <span class="cfg-badge cfg-free">100% Free</span>
+          <span class="cfg-badge cfg-local">Runs locally</span>
+        </div>
+        <div class="config-body">
+          <div class="field-label">Backend URL</div>
+          <input class="field-input" type="text" id="localUrl" value="http://localhost:8000" oninput="saveConfig()"/>
+          <p class="field-hint">
+            Start the Python backend first:<br>
+            <code style="background:var(--bg);padding:.2rem .5rem;font-size:.68rem">cd backend && python main.py</code><br>
+            Then click <strong style="color:var(--text)">Test Connection</strong> to verify it's running.
+          </p>
+          <button class="btn-p" style="margin-top:.9rem;padding:.6rem 1.2rem;font-size:.68rem" onclick="testLocalConn(event)">Test Connection</button>
+          <div id="connResult" style="margin-top:.6rem;font-size:.68rem;display:none"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem;text-align:right">
+      <button class="btn-p" onclick="goTo('app')">Continue to Studio →</button>
+    </div>
+  </div>
+</section>
+
+<!-- APP STUDIO -->
+<section id="app" class="sec">
+  <div class="sec-inner">
+    <p class="sec-label">// step 2 — clone & generate</p>
+    <h2 class="sec-title">VoxForge<br><span style="color:var(--accent2)">Studio.</span></h2>
+
+    <div class="app-shell" style="margin-top:2rem">
+      <div class="app-bar">
+        <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+        <div class="bar-title">VoxForge Studio v2.0</div>
+        <div class="bar-mode" id="barMode">⚪ No backend selected</div>
+      </div>
+      <div class="app-body">
+
+        <!-- LEFT: Voice Input -->
+        <div class="pane">
+          <div class="pane-label">① Voice Sample</div>
+
+          <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()">
+            <input type="file" id="fi" accept="audio/*" onchange="onFile(event)"/>
+            <svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M2 17l.621 2.485A2 2 0 0 0 4.561 21h14.878a2 2 0 0 0 1.94-1.515L22 17"/></svg>
+            <p>Drag & drop voice sample here<br>or click to browse</p>
+            <small>WAV · MP3 · M4A · OGG &nbsp;|&nbsp; 10–30 seconds</small>
+          </div>
+
+          <div class="file-badge" id="fb">
+            <span>🎵</span>
+            <div>
+              <div id="fn" style="font-size:.72rem"></div>
+              <div id="fs" style="font-size:.63rem;color:var(--muted);margin-top:2px"></div>
+            </div>
+            <span style="margin-left:auto;color:var(--accent);font-size:.63rem;font-weight:500">✓ LOADED</span>
+          </div>
+
+          <button class="btn-rec" id="recBtn" onclick="toggleRec()">
+            <div class="rdot"></div>
+            <span id="recLbl">Record with Microphone</span>
+          </button>
+
+          <div class="wave-viz" id="wviz">
+            <div style="width:100%;text-align:center;font-size:.63rem;color:var(--muted)">No sample loaded</div>
+          </div>
+
+          <div class="srow">
+            <div class="sled" id="vled"></div>
+            <span id="vmsg">Upload or record a 10–30 sec voice sample</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: TTS + Generate -->
+        <div class="pane">
+          <div class="pane-label">② Generate Speech</div>
+
+          <textarea class="tts-ta" id="txt" maxlength="1000" oninput="onChar()" placeholder="Type the text to speak in your cloned voice…">Hello, this is my cloned voice speaking. Voice cloning technology is truly remarkable — it captures the unique qualities that make each voice distinct.</textarea>
+          <div class="char-row"><span id="cn">161</span> / 1000</div>
+
+          <div class="ctl-row">
+            <select class="sel" id="spd">
+              <option value=".75">0.75× Slow</option>
+              <option value="1" selected>1× Normal</option>
+              <option value="1.25">1.25× Fast</option>
+              <option value="1.5">1.5× Faster</option>
+            </select>
+            <select class="sel" id="stab">
+              <option value=".3">More expressive</option>
+              <option value=".5" selected>Balanced</option>
+              <option value=".75">More stable</option>
+            </select>
+          </div>
+
+          <button class="btn-gen" id="genBtn" onclick="generate()">
+            <span class="btn-lbl" id="genLbl">Clone & Generate Speech</span>
+            <div class="spinner"></div>
+          </button>
+
+          <!-- Step progress -->
+          <div class="gen-steps" id="genSteps">
+            <div class="step-item" id="s1"><span class="si-icon">⬜</span> Sending voice sample to backend</div>
+            <div class="step-item" id="s2"><span class="si-icon">⬜</span> Cloning voice (extracting embeddings)</div>
+            <div class="step-item" id="s3"><span class="si-icon">⬜</span> Synthesizing speech from text</div>
+            <div class="step-item" id="s4"><span class="si-icon">⬜</span> Receiving & decoding audio</div>
+          </div>
+
+          <div class="err-box" id="errBox"></div>
+
+          <!-- Output -->
+          <div class="output" id="output">
+            <div class="out-label">Generated Output — Real Cloned Voice</div>
+            <div class="player">
+              <div class="player-wave" id="pw" onclick="seekClick(event,this)"></div>
+              <div class="prog-track" onclick="seekTrack(event)"><div class="prog-fill" id="pf"></div></div>
+              <div class="player-row">
+                <button class="btn-play" onclick="togglePlay()">
+                  <svg id="pico" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <div class="pmeta">
+                  <div class="pfname" id="pfn">cloned_voice.wav</div>
+                  <div class="ptime"><span id="ct">0:00</span> / <span id="tt">0:00</span></div>
+                </div>
+                <button class="btn-dl" onclick="dlAudio()">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                  Download WAV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="srow">
+            <div class="sled" id="tled"></div>
+            <span id="tmsg">Select a backend and load a voice sample to begin</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="font-size:1.3rem">Vox<span>Forge</span></div>
+  <p>© 2025 VoxForge · AI Product Developer Assessment · Jenish V.K</p>
+  <div class="flinks">
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="#config">Setup</a>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="ti">✓</span><span id="tm"></span></div>
+
+<!-- API KEY REMINDER MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>API Key Required</h2>
+    <p>You've selected ElevenLabs but haven't entered your API key. Get a free key at <a href="https://elevenlabs.io" target="_blank" style="color:var(--accent2)">elevenlabs.io</a> — it takes 30 seconds and no credit card is needed.</p>
+    <div class="modal-btns">
+      <button class="btn-p" onclick="closeModal();goTo('config')">Add API Key →</button>
+      <button class="btn-o" onclick="closeModal()">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+let backend = 'eleven'; // 'eleven' | 'local'
+let voiceFile = null;
+let audioBlob = null;
+let audioCtx = null, audioBuf = null, srcNode = null;
+let playing = false, pauseAt = 0, startedAt = 0, rafId = null;
+
+const $ = id => document.getElementById(id);
+const goTo = id => document.getElementById(id).scrollIntoView({behavior:'smooth'});
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fmt = s => { s=Math.max(0,+s||0); return Math.floor(s/60)+':'+(~~(s%60)+'').padStart(2,'0'); };
+
+// Persist config in sessionStorage
+function saveConfig(){
+  sessionStorage.setItem('elevenKey', $('elevenKey').value);
+  sessionStorage.setItem('localUrl', $('localUrl').value);
+}
+function loadConfig(){
+  $('elevenKey').value = sessionStorage.getItem('elevenKey')||'';
+  $('localUrl').value = sessionStorage.getItem('localUrl')||'http://localhost:8000';
+}
+window.addEventListener('load', loadConfig);
+
+function selectBackend(b){
+  backend = b;
+  ['eleven','local'].forEach(id=>{
+    $('card-'+id).classList.toggle('selected', id===b);
+  });
+  updateBarMode();
+}
+
+function updateBarMode(){
+  const labels = { eleven:'☁️ ElevenLabs Cloud', local:'🖥️ OpenVoice Local' };
+  $('barMode').textContent = '🟢 ' + (labels[backend]||'No backend');
+  $('bpLabel').textContent = labels[backend]||'Select Backend';
+  $('bpDot').style.background = backend==='eleven'?'var(--accent2)':'var(--accent)';
+}
+updateBarMode();
+
+// ─── FILE / RECORD ────────────────────────────────────────────────────────────
+function onFile(e){ const f=e.target.files[0]; if(f) loadVoice(f); }
+const dz=$('dz');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{
+  e.preventDefault();dz.classList.remove('over');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('audio/')) loadVoice(f);
+  else toast('Please drop an audio file',false);
+});
+
+function loadVoice(f){
+  voiceFile=f;
+  $('fn').textContent=f.name;
+  $('fs').textContent=(f.size/1024).toFixed(0)+' KB · '+f.type;
+  $('fb').classList.add('show');
+  setVS(true,'Voice sample ready: '+f.name);
+  toast('Voice sample loaded ✓');
+  drawWave();
+}
+function setVS(ok,msg){ $('vled').className='sled'+(ok?' on':''); $('vmsg').textContent=msg; }
+
+let recorder=null,recOn=false,chunks=[],animId=null;
+async function toggleRec(){
+  if(!recOn){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const ctx=new AudioContext();
+      const an=ctx.createAnalyser(); an.fftSize=64;
+      ctx.createMediaStreamSource(stream).connect(an);
+      liveWave(an);
+      recorder=new MediaRecorder(stream); chunks=[];
+      recorder.ondataavailable=e=>chunks.push(e.data);
+      recorder.onstop=()=>{
+        const b=new Blob(chunks,{type:'audio/wav'});
+        loadVoice(new File([b],'recorded.wav',{type:'audio/wav'}));
+        cancelAnimationFrame(animId);
+      };
+      recorder.start(); recOn=true;
+      $('recBtn').classList.add('on');
+      $('recLbl').textContent='⏹ Stop Recording';
+      setVS(true,'Recording… speak now');
+    }catch{ toast('Microphone access denied',false); }
+  } else {
+    recorder.stop(); recorder.stream.getTracks().forEach(t=>t.stop());
+    recOn=false; $('recBtn').classList.remove('on'); $('recLbl').textContent='Record with Microphone';
+  }
+}
+function liveWave(an){
+  const d=new Uint8Array(an.frequencyBinCount);
+  const c=$('wviz'); c.innerHTML='';
+  const bars=[];
+  for(let i=0;i<an.frequencyBinCount;i++){const b=document.createElement('div');b.className='wbar';b.style.flex='1';bars.push(b);c.appendChild(b);}
+  function dr(){an.getByteFrequencyData(d);bars.forEach((b,i)=>{b.style.height=Math.max(2,d[i]/4)+'px';});animId=requestAnimationFrame(dr);}
+  dr();
+}
+function drawWave(){
+  const c=$('wviz'); c.innerHTML='';
+  for(let i=0;i<80;i++){const b=document.createElement('div');b.className='wbar';b.style.flex='1';b.style.height=(Math.random()*36+4)+'px';c.appendChild(b);}
+}
+
+// ─── CHAR COUNT ───────────────────────────────────────────────────────────────
+function onChar(){ $('cn').textContent=$('txt').value.length; }
+
+// ─── TEST LOCAL CONNECTION ────────────────────────────────────────────────────
+async function testLocalConn(e){
+  e.stopPropagation();
+  const url=$('localUrl').value.trim();
+  const r=$('connResult'); r.style.display='block';
+  r.style.color='var(--muted)'; r.textContent='Testing connection…';
+  try{
+    const res=await fetch(url+'/health',{signal:AbortSignal.timeout(4000)});
+    const data=await res.json();
+    r.style.color='var(--accent)';
+    r.textContent='✓ Connected — '+JSON.stringify(data);
+  }catch(err){
+    r.style.color='var(--accent3)';
+    r.textContent='✗ Cannot connect. Is the Python backend running? (python backend/main.py)';
+  }
+}
+
+// ─── GENERATE ────────────────────────────────────────────────────────────────
+function stepDone(id){ const el=$(id); el.className='step-item done'; el.querySelector('.si-icon').textContent='✅'; }
+function stepActive(id){ const el=$(id); el.className='step-item active'; el.querySelector('.si-icon').textContent='⏳'; }
+function stepReset(){ ['s1','s2','s3','s4'].forEach(id=>{ const e=$(id); e.className='step-item'; e.querySelector('.si-icon').textContent='⬜'; }); }
+
+async function generate(){
+  const text=$('txt').value.trim();
+  if(!text){ toast('Please enter some text',false); return; }
+  if(!voiceFile){ toast('Please upload or record a voice sample first',false); return; }
+
+  const key=$('elevenKey').value.trim();
+  if(backend==='eleven'&&!key){
+    $('modal').classList.add('show'); return;
+  }
+
+  // Reset UI
+  hideErr();
+  $('output').classList.remove('show');
+  $('genBtn').disabled=true; $('genBtn').classList.add('loading');
+  $('genSteps').classList.add('show'); stepReset();
+  setTTS('warn','Generating cloned speech…');
+
+  try{
+    if(backend==='eleven'){
+      audioBlob = await generateElevenLabs(key, text);
+    } else {
+      audioBlob = await generateLocal(text);
+    }
+    await setupPlayer(audioBlob);
+    $('output').classList.add('show');
+    $('pfn').textContent='cloned_'+voiceFile.name.split('.')[0]+'.wav';
+    setTTS(true,'Speech generated — real cloned voice ✓');
+    toast('Cloned voice generated!');
+  }catch(err){
+    showErr(err.message||String(err));
+    setTTS(false,'Generation failed — see error above');
+  }finally{
+    $('genBtn').disabled=false; $('genBtn').classList.remove('loading');
+  }
+}
+
+// ─── ELEVENLABS API ──────────────────────────────────────────────────────────
+async function generateElevenLabs(apiKey, text){
+  const speed = parseFloat($('spd').value);
+  const stability = parseFloat($('stab').value);
+
+  // Step 1: Add voice sample (instant voice cloning / voice design)
+  stepActive('s1');
+  const formData = new FormData();
+  formData.append('name', 'VoxForge_Clone_'+Date.now());
+  formData.append('files', voiceFile);
+  formData.append('description', 'Voice cloned via VoxForge');
+
+  let voiceId;
+  const addRes = await fetch('https://api.elevenlabs.io/v1/voices/add', {
+    method:'POST',
+    headers:{'xi-api-key':apiKey},
+    body:formData
+  });
+  if(!addRes.ok){
+    const err=await addRes.json().catch(()=>({}));
+    throw new Error('ElevenLabs: '+(err.detail?.message||err.detail||addRes.statusText));
+  }
+  const addData=await addRes.json();
+  voiceId=addData.voice_id;
+  stepDone('s1'); stepActive('s2'); await wait(400);
+
+  // Step 2: Embedding is handled server-side — mark done
+  stepDone('s2'); stepActive('s3');
+
+  // Step 3: Generate TTS with cloned voice
+  const ttsRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+    method:'POST',
+    headers:{'xi-api-key':apiKey,'Content-Type':'application/json'},
+    body: JSON.stringify({
+      text,
+      model_id:'eleven_multilingual_v2',
+      voice_settings:{
+        stability,
+        similarity_boost:0.85,
+        style:0.2,
+        use_speaker_boost:true
+      }
+    })
+  });
+  if(!ttsRes.ok){
+    const err=await ttsRes.json().catch(()=>({}));
+    throw new Error('ElevenLabs TTS: '+(err.detail?.message||err.detail||ttsRes.statusText));
+  }
+  stepDone('s3'); stepActive('s4');
+
+  const blob = await ttsRes.blob();
+  stepDone('s4');
+
+  // Clean up: delete cloned voice to free quota
+  fetch(`https://api.elevenlabs.io/v1/voices/${voiceId}`,{method:'DELETE',headers:{'xi-api-key':apiKey}}).catch(()=>{});
+
+  return blob;
+}
+
+// ─── LOCAL OPENVOICE BACKEND ──────────────────────────────────────────────────
+async function generateLocal(text){
+  const url=($('localUrl').value||'http://localhost:8000').replace(/\/$/,'');
+  const speed=parseFloat($('spd').value);
+
+  stepActive('s1');
+  const fd=new FormData();
+  fd.append('voice_sample',voiceFile);
+  fd.append('text',text);
+  fd.append('speed',speed);
+
+  const res=await fetch(url+'/clone',{method:'POST',body:fd});
+  stepDone('s1'); stepActive('s2'); await wait(300);
+  stepDone('s2'); stepActive('s3');
+
+  if(!res.ok){
+    const err=await res.json().catch(()=>({detail:'Server error'}));
+    throw new Error('Backend: '+(err.detail||res.statusText));
+  }
+  stepDone('s3'); stepActive('s4');
+  const blob=await res.blob();
+  stepDone('s4');
+  return blob;
+}
+
+// ─── PLAYER ──────────────────────────────────────────────────────────────────
+async function setupPlayer(blob){
+  if(audioCtx) audioCtx.close();
+  audioCtx=new AudioContext();
+  audioBuf=await audioCtx.decodeAudioData(await blob.arrayBuffer());
+  pauseAt=0; playing=false; setPlayIco(false);
+  $('tt').textContent=fmt(audioBuf.duration);
+  $('ct').textContent='0:00';
+  $('pf').style.width='0%';
+  buildPW();
+}
+function buildPW(){
+  const c=$('pw'); c.innerHTML='';
+  // Use actual waveform data if available
+  let data=[];
+  if(audioBuf){
+    const raw=audioBuf.getChannelData(0);
+    const step=Math.floor(raw.length/60);
+    for(let i=0;i<60;i++){
+      let sum=0;
+      for(let j=0;j<step;j++) sum+=Math.abs(raw[i*step+j]||0);
+      data.push(sum/step);
+    }
+    const max=Math.max(...data,0.001);
+    data=data.map(v=>v/max);
+  } else {
+    data=Array.from({length:60},()=>Math.random());
+  }
+  data.forEach(h=>{
+    const b=document.createElement('div'); b.className='pb';
+    b.style.height=Math.max(2,h*42)+'px';
+    c.appendChild(b);
+  });
+}
+function togglePlay(){
+  if(!audioBuf) return;
+  if(playing){
+    pauseAt+=audioCtx.currentTime-startedAt;
+    srcNode.stop(); playing=false; cancelAnimationFrame(rafId); setPlayIco(false);
+  } else {
+    srcNode=audioCtx.createBufferSource();
+    srcNode.buffer=audioBuf;
+    srcNode.playbackRate.value=parseFloat($('spd').value);
+    srcNode.connect(audioCtx.destination);
+    srcNode.start(0,Math.min(pauseAt,audioBuf.duration));
+    startedAt=audioCtx.currentTime; playing=true; setPlayIco(true);
+    srcNode.onended=()=>{ if(playing){playing=false;pauseAt=0;cancelAnimationFrame(rafId);setPlayIco(false);setProgress(1);}};
+    tick();
+  }
+}
+function tick(){
+  if(!playing) return;
+  const elapsed=pauseAt+(audioCtx.currentTime-startedAt);
+  const pct=Math.min(elapsed/audioBuf.duration,1);
+  $('ct').textContent=fmt(elapsed);
+  setProgress(pct);
+  const bars=document.querySelectorAll('.pb');
+  const idx=Math.floor(pct*bars.length);
+  bars.forEach((b,i)=>{b.classList.remove('played','cur');if(i<idx)b.classList.add('played');else if(i===idx)b.classList.add('cur');});
+  rafId=requestAnimationFrame(tick);
+}
+function setProgress(p){ $('pf').style.width=(p*100)+'%'; }
+function setPlayIco(p){
+  $('pico').innerHTML=p
+    ?'<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    :'<path d="M8 5v14l11-7z"/>';
+}
+function seekClick(e,el){
+  if(!audioBuf) return;
+  const r=el.getBoundingClientRect();
+  const pct=(e.clientX-r.left)/r.width;
+  pauseAt=pct*audioBuf.duration;
+  if(playing){srcNode.stop();playing=false;togglePlay();}
+}
+function seekTrack(e){
+  if(!audioBuf) return;
+  const r=$('prog-track')||e.currentTarget.getBoundingClientRect();
+  const rect=e.currentTarget.getBoundingClientRect();
+  const pct=(e.clientX-rect.left)/rect.width;
+  pauseAt=pct*audioBuf.duration;
+  if(playing){srcNode.stop();playing=false;togglePlay();}
+}
+
+function dlAudio(){
+  if(!audioBlob) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(audioBlob);
+  a.download=$('pfn').textContent||'cloned_voice.wav';
+  a.click();
+  toast('Audio downloaded!');
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function setTTS(ok,msg){
+  const cls=ok===true?'on':ok==='warn'?'warn':ok===false?'err':'';
+  $('tled').className='sled'+(cls?' '+cls:''); $('tmsg').textContent=msg;
+}
+function showErr(msg){ $('errBox').textContent='⚠ '+msg; $('errBox').classList.add('show'); }
+function hideErr(){ $('errBox').classList.remove('show'); }
+function closeModal(){ $('modal').classList.remove('show'); }
+$('modal').addEventListener('click',e=>{ if(e.target===$('modal')) closeModal(); });
+
+function toast(msg,ok=true){
+  $('ti').textContent=ok?'✓':'⚠'; $('ti').style.color=ok?'var(--accent)':'var(--accent3)';
+  $('tm').textContent=msg;
+  const t=$('toast'); t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+</script>
+</body>
+</html>
